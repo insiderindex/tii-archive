@@ -1,6 +1,6 @@
 {
   "archive": "The Insider Index archive",
-  "manifest_version": "TII-ARCHIVE-20261203-W1-approved-C1C6-v1",
+  "manifest_version": "1.0.1",
   "datasets": [
     {
       "name": "congress_trades",
@@ -114,7 +114,7 @@
     },
     {
       "name": "13f_holdings",
-      "rows": 215779,
+      "rows": 324205,
       "columns": [
         "holding_id",
         "filing_id",
@@ -124,6 +124,7 @@
         "filing_type",
         "report_period",
         "position_in_filing",
+        "position_source",
         "issuer_name",
         "class_title",
         "shares",
@@ -137,7 +138,7 @@
       ],
       "coverage": {
         "column": "report_period",
-        "min": "2025-09-30",
+        "min": "2016-12-31",
         "max": "2026-06-30"
       },
       "source_class": "P1 (SEC EDGAR)",
@@ -176,7 +177,7 @@
     },
     {
       "name": "nport_holdings",
-      "rows": 98083,
+      "rows": 104641,
       "columns": [
         "holding_id",
         "filing_id",
@@ -185,6 +186,7 @@
         "accession_number",
         "report_period",
         "position_in_filing",
+        "position_source",
         "issuer_name",
         "class_title",
         "shares",
@@ -237,8 +239,8 @@
   "files": [
     {
       "path": "DATA_DICTIONARY.md",
-      "bytes": 21562,
-      "sha256": "86ea308e3978ca66530e64439f5a46749740e603db17aec6dd3b26c35b58c2b3"
+      "bytes": 27606,
+      "sha256": "38c42dc597167a1d2db91b3a81fdae7d99c7163011e70fffe3d258047da107b6"
     },
     {
       "path": "METHODOLOGY.md",
@@ -247,8 +249,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4330,
-      "sha256": "725fe51f030c4a24b5059f662fff8131d286f9fef5cedfab044b9cf47d326fae"
+      "bytes": 5135,
+      "sha256": "1d9cb6c34297be7a3d4d149a8a2cfe4137827b11b47981ec1a981732b5faf6cf"
     },
     {
       "path": "data/13f_filings.csv.gz",
@@ -262,13 +264,13 @@
     },
     {
       "path": "data/13f_holdings.csv.gz",
-      "bytes": 10859860,
-      "sha256": "181a3e711364098b76edf888f392582698f3f853793ee53f3806d0b75b0de39b"
+      "bytes": 16470443,
+      "sha256": "26fabbce88a81bd13a99490fec2a48f617886207c1ec95420ed815c8d5fe2340"
     },
     {
       "path": "data/13f_holdings.parquet",
-      "bytes": 7319827,
-      "sha256": "e2e4373fa1306de82171aaccd402e89e2e610b3c6a14b1e45a4b4915721a574f"
+      "bytes": 11110095,
+      "sha256": "bfc5ad99567ac8e9a6b2c331767fc8f088fd808d601f1c3cdc5fee520a4c2dbc"
     },
     {
       "path": "data/congress_member_aliases.csv.gz",
@@ -322,13 +324,13 @@
     },
     {
       "path": "data/nport_holdings.csv.gz",
-      "bytes": 5663233,
-      "sha256": "07b60ea071fe21bfa27f4c2e2c57c75931146ab483d24a935dba94042f3392d5"
+      "bytes": 6031333,
+      "sha256": "090f06c2db9e5d483629b9de8d36061069433e51dd33b2746c806f8a7c66d287"
     },
     {
       "path": "data/nport_holdings.parquet",
-      "bytes": 3893554,
-      "sha256": "2b0f4536a6eece924f9d6365fd0b2761f35008f95a42b3ea2eb3b7671f6343df"
+      "bytes": 4103472,
+      "sha256": "249eb42b92d696c91e5a99988c2eda70f6fa7e9196fb0e6596cf12177b097751"
     }
   ]
 }
