@@ -39,7 +39,7 @@ Every filing we collected is listed, including filings with no rows in the holdi
 The filers of the published SEC filings: `entity_id`, `entity_type` (`hedge_fund` or `index_fund`, our label), `legal_name`, `cik`, `source_url` (where we recorded one: 17 of 62 entities).
 
 ## 13f_holdings
-One row per information-table entry we parsed: 215,779 rows from 66 filings, report periods 2025-09-30 to 2026-06-30. Only entries whose position in the filing we recorded are included, so some filings in `13f_filings` have no holdings here.
+One row per information-table entry we parsed: 324,205 rows from 108 filings, report periods 2016-12-31 to 2026-06-30. `position_source` says where each row's position in the filing comes from. 215,779 rows: stored when we parsed the filing (`filing`). For rows from filings we parsed before we stored positions, we read each filing again from EDGAR for this release and matched the row to its entry on issuer, class title, amount, put/call and investment discretion: 108,415 rows matched exactly one entry (`rebuilt`), 4 matched several entries that all carry the same security and were assigned one to one, a row whose value equals an entry's value taking that entry first (`rebuilt_tie`), and 7 could not be matched to one entry, so their `position_in_filing` is empty (`unmatched`). Of the 43 13F filings we read again, 5 have fewer rows here than entries in the filing: our parser did not store every entry of those filings.
 
 | Column | Meaning |
 |---|---|
@@ -47,27 +47,70 @@ One row per information-table entry we parsed: 215,779 rows from 66 filings, rep
 | filing_id, entity_id, cik | The filing, its filer, and the filer's CIK |
 | accession_number | The SEC accession number of the filing this row came from |
 | filing_type, report_period | From the filing |
-| position_in_filing | Where the entry sits: `infoTable[n]` is the n-th `<infoTable>` element in the filing's information table, counting from 0 |
+| position_in_filing | Where the entry sits: `infoTable[n]` is the n-th `<infoTable>` element in the filing's information table, counting from 0. Empty where `position_source` is `unmatched` |
+| position_source | Where the position comes from: `filing`, `rebuilt`, `rebuilt_tie` or `unmatched` (above) |
 | issuer_name, class_title | `nameOfIssuer` and `titleOfClass` as filed |
-| shares | `sshPrnamt` as filed: a number of shares or a principal amount. We did not record the filing's `sshPrnamtType` (SH or PRN), so check the filing at `position_in_filing` to tell which |
+| shares | `sshPrnamt` as filed: a number of shares or a principal amount. We never stored the filing's `sshPrnamtType` (SH or PRN), so this column does not tell shares from principal: check the filing, by `accession_number` and `position_in_filing` |
 | put_call | `PUT`, `CALL`, or `NONE` when the entry is not an option |
 | investment_discretion | `investmentDiscretion` as filed |
-| voting_auth_sole, voting_auth_shared, voting_auth_none | `votingAuthority` as filed, where we recorded it. In practice almost always empty: `sole` has values on 5 rows, and `shared` and `none` on none |
+| voting_auth_sole, voting_auth_shared, voting_auth_none | `votingAuthority` as filed, where we recorded it. In practice almost always empty: `sole` has values on 5,040 rows, and `shared` and `none` on none |
 | value_as_filed | The entry's `value` exactly as filed. Read "Value units" below |
 | source_url | The information table on EDGAR |
 
 ### Value units (measured per filing, not assumed)
 The SEC's instructions call for whole US dollars in filings made since January 2023. We did not assume that. For each filing we measured the median of `value_as_filed ÷ shares` over its non-option entries, which gives an implied price per unit. We did not record whether an entry is shares or a principal amount, so bond-heavy filings can sit lower.
-- 60 of 66 filings: median 6.69 or more, consistent with **whole US dollars**.
+- 96 of 108 filings: median 6.18 or more, consistent with **whole US dollars**.
 - 1 filing(s): median between 1 and 5, **inconclusive**. Check the filing.
-- 2 filings (0001536411-26-000004 and 0001536411-26-000006, CIK 0001536411): median about 0.09, consistent with **thousands of US dollars**.
-- 3 filings: no non-option entries with a quantity, so their units can't be measured this way.
+- 6 filings (0001086364-17-000003 and 0000950123-17-007477 and 0001172661-20-000286 and 0001536411-25-000017 and 0001536411-26-000004 and 0001536411-26-000006, CIK 0001086364, 0001536411, 0001541996, 0001569391): median about 0.09, consistent with **thousands of US dollars**.
+- 5 filings: no non-option entries with a quantity, so their units can't be measured this way.
 
 The values are published exactly as filed and never converted. Check the filing before comparing values across filings.
 
 | report_period | accession_number | cik | entries measured | median value ÷ shares | reading |
 |---|---|---|---:|---:|---|
-| 2025-09-30 | 0001193125-25-282901 | 0001067983 | 5 | 39.20 | consistent with whole US dollars |
+| 2016-12-31 | 0001086364-17-000003 | 0001086364 | 4,428 | 0.0312 | consistent with thousands of US dollars |
+| 2017-06-30 | 0000950123-17-007477 | 0001569391 | 2,808 | 0.0266 | consistent with thousands of US dollars |
+| 2019-09-30 | 0001172661-20-000286 | 0001541996 | 1 | 0.0015 | consistent with thousands of US dollars |
+| 2020-09-30 | 0001567619-20-019906 | 0001048445 | 0 | — | not measurable (no non-option entries with a quantity) |
+| 2023-06-30 | 0000902664-23-004419 | 0001159159 | 9 | 65.44 | consistent with whole US dollars |
+| 2023-06-30 | 0001104659-23-108468 | 0001163165 | 0 | — | not measurable (no non-option entries with a quantity) |
+| 2023-12-31 | 0001172661-24-001512 | 0001079114 | 116 | 24.47 | consistent with whole US dollars |
+| 2024-06-30 | 0001086364-24-008417 | 0001364742 | 4,841 | 28.38 | consistent with whole US dollars |
+| 2025-03-31 | 0000950123-25-008361 | 0001067983 | 4 | 117.56 | consistent with whole US dollars |
+| 2025-06-30 | 0000950123-25-008343 | 0001067983 | 82 | 93.42 | consistent with whole US dollars |
+| 2025-09-30 | 0000019617-25-001093 | 0000019617 | 28,292 | 57.27 | consistent with whole US dollars |
+| 2025-09-30 | 0000102909-26-000031 | 0000102909 | 17,685 | 30.44 | consistent with whole US dollars |
+| 2025-09-30 | 0000354204-25-001337 | 0000354204 | 13,709 | 37.21 | consistent with whole US dollars |
+| 2025-09-30 | 0000902664-25-004988 | 0001061165 | 25 | 219.57 | consistent with whole US dollars |
+| 2025-09-30 | 0000902664-25-005042 | 0001603466 | 1,367 | 33.66 | consistent with whole US dollars |
+| 2025-09-30 | 0000902664-25-005044 | 0001029160 | 173 | 40.26 | consistent with whole US dollars |
+| 2025-09-30 | 0000919574-25-006907 | 0001389507 | 86 | 39.55 | consistent with whole US dollars |
+| 2025-09-30 | 0000919574-25-006931 | 0001167483 | 56 | 118.52 | consistent with whole US dollars |
+| 2025-09-30 | 0001037389-25-000064 | 0001037389 | 3,457 | 22.61 | consistent with whole US dollars |
+| 2025-09-30 | 0001040273-25-000003 | 0001040273 | 44 | 111.53 | consistent with whole US dollars |
+| 2025-09-30 | 0001103804-25-000010 | 0001103804 | 78 | 99.50 | consistent with whole US dollars |
+| 2025-09-30 | 0001104659-25-112505 | 0001009207 | 4,329 | 31.68 | consistent with whole US dollars |
+| 2025-09-30 | 0001104659-25-112514 | 0001423053 | 8,184 | 29.93 | consistent with whole US dollars |
+| 2025-09-30 | 0001107310-25-000003 | 0001107310 | 43 | 88.84 | consistent with whole US dollars |
+| 2025-09-30 | 0001167557-25-000065 | 0001167557 | 5,994 | 43.17 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-004764 | 0001410830 | 3 | 6.18 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-004777 | 0001350694 | 1,014 | 80.79 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-004806 | 0001535392 | 178 | 15.09 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-004963 | 0001747057 | 38 | 93.96 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-005025 | 0001387322 | 36 | 179.74 | consistent with whole US dollars |
+| 2025-09-30 | 0001172661-25-005039 | 0001336528 | 11 | 82.17 | consistent with whole US dollars |
+| 2025-09-30 | 0001193125-25-282901 | 0001067983 | 88 | 96.97 | consistent with whole US dollars |
+| 2025-09-30 | 0001353316-25-000010 | 0001353316 | 30 | 112.17 | consistent with whole US dollars |
+| 2025-09-30 | 0001437749-26-001178 | 0000783412 | 4 | 74.10 | consistent with whole US dollars |
+| 2025-09-30 | 0001443689-25-000020 | 0001443689 | 62 | 101.48 | consistent with whole US dollars |
+| 2025-09-30 | 0001536411-25-000017 | 0001536411 | 62 | 0.0882 | consistent with thousands of US dollars |
+| 2025-09-30 | 0001541617-25-000013 | 0001541617 | 23 | 143.18 | consistent with whole US dollars |
+| 2025-09-30 | 0001656456-25-000007 | 0001656456 | 45 | 128.92 | consistent with whole US dollars |
+| 2025-09-30 | 0001798849-25-000015 | 0001798849 | 48 | 133.90 | consistent with whole US dollars |
+| 2025-09-30 | 0001962552-25-000005 | 0001962552 | 22 | 216.07 | consistent with whole US dollars |
+| 2025-12-31 | 0000905148-26-000846 | 0001138995 | 54 | 78.38 | consistent with whole US dollars |
+| 2025-12-31 | 0001013594-26-000257 | 0001035674 | 9 | 24.21 | consistent with whole US dollars |
+| 2025-12-31 | 0001013594-26-000272 | 0001791786 | 21 | 36.54 | consistent with whole US dollars |
 | 2026-03-31 | 0000019617-26-000212 | 0000019617 | 361 | 1.03 | inconclusive: check the filing |
 | 2026-03-31 | 0000019617-26-000225 | 0000019617 | 31,894 | 56.57 | consistent with whole US dollars |
 | 2026-03-31 | 0000354204-26-000581 | 0000354204 | 13,635 | 38.01 | consistent with whole US dollars |
@@ -135,19 +178,20 @@ The values are published exactly as filed and never converted. Check the filing 
 | 2026-06-30 | 0001798849-26-000010 | 0001798849 | 36 | 89.04 | consistent with whole US dollars |
 
 ## nport_holdings
-One row per investment (`<invstOrSec>`) we parsed from N-PORT-P filings: 98,083 rows from 140 filings, report periods 2025-06-30 to 2026-07-31. Only investments whose position in the filing we recorded are included.
+One row per investment (`<invstOrSec>`) we parsed from N-PORT-P filings: 104,641 rows from 156 filings, report periods 2025-06-30 to 2026-07-31. `position_source` works as in `13f_holdings` (matched on issuer, title and balance): 98,083 `filing`, 6,291 `rebuilt`, 28 `rebuilt_tie`, 239 `unmatched`. Of the 16 N-PORT filings we read again, 11 have fewer rows here than investments in the filing. 693 of the 849 filings in `nport_filings` have no rows here: 692 are index records whose holdings we never parsed, and 1 is a filing we parsed without storing any holdings.
 
 | Column | Meaning |
 |---|---|
 | holding_id, filing_id, entity_id, cik, accession_number, report_period | As in `13f_holdings` |
-| position_in_filing | `invstOrSec[n]` is the n-th `<invstOrSec>` element in the filing, counting from 0 |
+| position_in_filing | `invstOrSec[n]` is the n-th `<invstOrSec>` element in the filing, counting from 0. Empty where `position_source` is `unmatched` |
+| position_source | Where the position comes from: `filing`, `rebuilt`, `rebuilt_tie` or `unmatched` (as in `13f_holdings`) |
 | issuer_name, class_title | The investment's name as filed, and its title as filed. Where a filing gave no title, our parser stored the asset category, or `EQUITY` if there was none |
 | shares | The investment's quantity: `balance` as filed, stored as a whole number (fractional amounts are rounded). Use `balance_as_filed` for the exact filed value where it is present |
 | balance_as_filed | `balance` exactly as filed: the quantity held, in the unit given by `units_as_filed` (23,333 rows; empty where we did not keep the filed value) |
-| units_as_filed | `units` as filed, where we recorded it: `NS` number of shares, `PA` principal amount, `NC` number of contracts, `OU` other units. Empty on 74,750 rows. Our parser wrote `NS` if a filing gave no units; the form requires units, so this should not happen, but we cannot rule it out |
+| units_as_filed | `units` as filed, where we recorded it: `NS` number of shares, `PA` principal amount, `NC` number of contracts, `OU` other units. Empty on 81,308 rows. Our parser wrote `NS` if a filing gave no units; the form requires units, so this should not happen, but we cannot rule it out |
 | lei | The issuer's Legal Entity Identifier as filed |
 | asset_type, country, maturity_date | Asset category, country and maturity date as filed, where recorded |
-| val_usd_as_filed | `valUSD` exactly as filed: the investment's value in **US dollars** (the field's unit under the N-PORT form) |
+| val_usd_as_filed | `valUSD` exactly as filed: the investment's value in **US dollars** (the field's unit under the N-PORT form). Empty on 6,558 rows from filings parsed before we kept the filed value: read it from the filing at the row's position |
 | source_url | The filing on EDGAR |
 
 The N-PORT `isin` field is not included, because a U.S. ISIN contains the security's CUSIP. You can read it from the filing at the same position.
@@ -221,24 +265,25 @@ For every column: its type, its source class (P1 = taken from the official filin
 ### 13f_holdings
 | Column | Type | Class | Example |
 |---|---|---|---|
-| holding_id | VARCHAR | P2 | `288da043-9e71-4977-a159-a4bb159e73a0` |
-| filing_id | VARCHAR | P2 | `8cf5aca1-f3aa-49d2-9247-f5417727ae24` |
-| entity_id | VARCHAR | P2 | `5b0d1e52-9f2a-4423-a7e8-bc60b120e112` |
-| cik | VARCHAR | P1 | `0001067983` |
-| accession_number | VARCHAR | P1 | `0001193125-25-282901` |
+| holding_id | VARCHAR | P2 | `002ff8e3-737d-470d-8fed-2c7831fb2158` |
+| filing_id | VARCHAR | P2 | `65c78fb8-f9c3-4d10-bd13-c3084977c197` |
+| entity_id | VARCHAR | P2 | `49bfa400-ac0c-4899-93eb-53d6e8bb961e` |
+| cik | VARCHAR | P1 | `0001086364` |
+| accession_number | VARCHAR | P1 | `0001086364-17-000003` |
 | filing_type | VARCHAR | P1 | `13F-HR` |
-| report_period | DATE | P1 | `2025-09-30` |
-| position_in_filing | VARCHAR | P2 | `infoTable[4]` |
-| issuer_name | VARCHAR | P1 | `ALLY FINL INC` |
+| report_period | DATE | P1 | `2016-12-31` |
+| position_in_filing | VARCHAR | P2 | `infoTable[1140]` |
+| position_source | VARCHAR | P2 | `rebuilt` |
+| issuer_name | VARCHAR | P1 | `CVR ENERGY INC` |
 | class_title | VARCHAR | P1 | `COM` |
-| shares | BIGINT | P1 | `4836250` |
+| shares | BIGINT | P1 | `7847` |
 | put_call | VARCHAR | P1 | `NONE` |
 | investment_discretion | VARCHAR | P1 | `SOLE` |
-| voting_auth_sole | BIGINT | P1 | `4836250` |
-| voting_auth_shared | BIGINT | P1 | (empty) |
-| voting_auth_none | BIGINT | P1 | (empty) |
-| value_as_filed | VARCHAR | P1 | `189581000` |
-| source_url | VARCHAR | P1 | `https://www.sec.gov/Archives/edgar/data/1067983/000119312…` |
+| voting_auth_sole | BIGINT | P1 | `560475` |
+| voting_auth_shared | BIGINT | P1 | `0` |
+| voting_auth_none | BIGINT | P1 | `56644` |
+| value_as_filed | VARCHAR | P1 | `199` |
+| source_url | VARCHAR | P1 | `https://www.sec.gov/Archives/edgar/data/1086364/000108636…` |
 
 ### nport_filings
 | Column | Type | Class | Example |
@@ -264,6 +309,7 @@ For every column: its type, its source class (P1 = taken from the official filin
 | accession_number | VARCHAR | P1 | `0001752724-25-211156` |
 | report_period | DATE | P1 | `2025-06-30` |
 | position_in_filing | VARCHAR | P2 | `invstOrSec[102]` |
+| position_source | VARCHAR | P2 | `filing` |
 | issuer_name | VARCHAR | P1 | `General Dynamics Corp` |
 | class_title | VARCHAR | P1 | `General Dynamics Corp` |
 | shares | BIGINT | P1 | `3055086` |
