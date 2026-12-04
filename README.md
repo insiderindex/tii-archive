@@ -29,7 +29,10 @@ Every filing row carries its SEC accession number and its EDGAR URL. Every holdi
 ## Positions in the filing
 Each holding's `position_source` says where its position comes from. For filings we parsed before we stored positions, we read the filing again from EDGAR for this release and matched each row to its entry. 13F holdings: 215,779 `filing`, 108,415 `rebuilt`, 4 `rebuilt_tie`, 7 `unmatched`. N-PORT holdings: 98,083 `filing`, 6,291 `rebuilt`, 28 `rebuilt_tie`, 239 `unmatched` (`position_in_filing` empty; find the entry in the filing by issuer and amount). `DATA_DICTIONARY.md` explains each value.
 
-692 of the 849 N-PORT filings are index records only, with no holdings rows. The 13F `shares` column does not tell shares from principal amount, because we never stored the filing's SH/PRN type: check the filing, by accession number and position.
+692 of the 849 N-PORT filings are index records only, with no holdings rows. We read every holdings filing again from SEC EDGAR: 5 of the 108 13F filings and 71 of the 156 N-PORT filings are incomplete, because our parser stored fewer rows than the filing lists.
+
+## Values
+13F `value_as_filed` is exactly as filed, and filers report it in whole dollars or in thousands of dollars: `value_unit` says which (`USD` or `USD_thousands`, 7 filings in thousands). Multiply by 1,000 where it says `USD_thousands` before adding values across filings. N-PORT `val_usd_as_filed` is always US dollars, or empty where we did not keep the filed value. The 13F `shares` column does not tell shares from principal amount, because we never stored the filing's SH/PRN type: check the filing, by accession number and position.
 
 ## Getting the CUSIP for a holding
 This archive does not include CUSIPs. You can still get the CUSIP of any holding from its SEC filing, which is public:
