@@ -1,0 +1,334 @@
+{
+  "archive": "The Insider Index archive",
+  "manifest_version": "TII-ARCHIVE-20261203-W1-approved-C1C6-v1",
+  "datasets": [
+    {
+      "name": "congress_trades",
+      "rows": 482,
+      "columns": [
+        "trade_id",
+        "member_id",
+        "member_name",
+        "chamber",
+        "state",
+        "party",
+        "ticker_as_printed",
+        "issuer_name",
+        "transaction_type",
+        "owner",
+        "amount_min",
+        "amount_max",
+        "trade_date",
+        "filed_date",
+        "clerk_document_id",
+        "row_in_document",
+        "source_url",
+        "out_of_scope",
+        "quality_flags",
+        "parse_warnings"
+      ],
+      "coverage": {
+        "column": "trade_date",
+        "min": "2024-10-23",
+        "max": "2026-01-20"
+      },
+      "source_class": "P1 (House Clerk PTRs, parsed by TII)",
+      "licence": "Public domain (U.S. government records); subject to 5 U.S.C. 13107(c)(1); TII normalised fields CC BY 4.0",
+      "files": [
+        "data/congress_trades.csv.gz",
+        "data/congress_trades.parquet"
+      ]
+    },
+    {
+      "name": "congress_members",
+      "rows": 537,
+      "columns": [
+        "member_id",
+        "slug",
+        "first_name",
+        "last_name",
+        "state",
+        "district",
+        "party",
+        "chamber",
+        "role",
+        "bioguide_id",
+        "is_active",
+        "retrieved_at"
+      ],
+      "coverage": {
+        "column": "retrieved_at",
+        "min": "2026-01-29T05:58:54.525Z",
+        "max": "2026-01-29T05:58:54.525Z"
+      },
+      "source_class": "P1 (congressional roster)",
+      "licence": "Public domain (U.S. government records); TII normalised fields CC BY 4.0",
+      "files": [
+        "data/congress_members.csv.gz",
+        "data/congress_members.parquet"
+      ]
+    },
+    {
+      "name": "congress_member_aliases",
+      "rows": 547,
+      "columns": [
+        "alias_id",
+        "member_id",
+        "alias_name",
+        "source"
+      ],
+      "coverage": null,
+      "source_class": "P1 (roster) and P2 (10 MANUAL_ALIAS rows added by TII)",
+      "licence": "Public domain (U.S. government records) / CC BY 4.0 for MANUAL_ALIAS rows",
+      "files": [
+        "data/congress_member_aliases.csv.gz",
+        "data/congress_member_aliases.parquet"
+      ]
+    },
+    {
+      "name": "13f_filings",
+      "rows": 108,
+      "columns": [
+        "filing_id",
+        "entity_id",
+        "cik",
+        "accession_number",
+        "filing_type",
+        "filing_date",
+        "report_period",
+        "is_amendment",
+        "source_url",
+        "primary_doc"
+      ],
+      "coverage": {
+        "column": "report_period",
+        "min": "2016-12-31",
+        "max": "2026-06-30"
+      },
+      "source_class": "P1 (SEC EDGAR)",
+      "licence": "Public domain (U.S. government records)",
+      "files": [
+        "data/13f_filings.csv.gz",
+        "data/13f_filings.parquet"
+      ]
+    },
+    {
+      "name": "13f_holdings",
+      "rows": 215779,
+      "columns": [
+        "holding_id",
+        "filing_id",
+        "entity_id",
+        "cik",
+        "accession_number",
+        "filing_type",
+        "report_period",
+        "position_in_filing",
+        "issuer_name",
+        "class_title",
+        "shares",
+        "put_call",
+        "investment_discretion",
+        "voting_auth_sole",
+        "voting_auth_shared",
+        "voting_auth_none",
+        "value_as_filed",
+        "source_url"
+      ],
+      "coverage": {
+        "column": "report_period",
+        "min": "2025-09-30",
+        "max": "2026-06-30"
+      },
+      "source_class": "P1 (SEC EDGAR)",
+      "licence": "Public domain (U.S. government records)",
+      "files": [
+        "data/13f_holdings.csv.gz",
+        "data/13f_holdings.parquet"
+      ]
+    },
+    {
+      "name": "nport_filings",
+      "rows": 849,
+      "columns": [
+        "filing_id",
+        "entity_id",
+        "cik",
+        "accession_number",
+        "filing_type",
+        "filing_date",
+        "report_period",
+        "is_amendment",
+        "source_url",
+        "primary_doc"
+      ],
+      "coverage": {
+        "column": "report_period",
+        "min": "2025-06-30",
+        "max": "2026-07-31"
+      },
+      "source_class": "P1 (SEC EDGAR)",
+      "licence": "Public domain (U.S. government records)",
+      "files": [
+        "data/nport_filings.csv.gz",
+        "data/nport_filings.parquet"
+      ]
+    },
+    {
+      "name": "nport_holdings",
+      "rows": 98083,
+      "columns": [
+        "holding_id",
+        "filing_id",
+        "entity_id",
+        "cik",
+        "accession_number",
+        "report_period",
+        "position_in_filing",
+        "issuer_name",
+        "class_title",
+        "shares",
+        "balance_as_filed",
+        "units_as_filed",
+        "lei",
+        "asset_type",
+        "country",
+        "maturity_date",
+        "val_usd_as_filed",
+        "source_url"
+      ],
+      "coverage": {
+        "column": "report_period",
+        "min": "2025-06-30",
+        "max": "2026-07-31"
+      },
+      "source_class": "P1 (SEC EDGAR)",
+      "licence": "Public domain (U.S. government records)",
+      "files": [
+        "data/nport_holdings.csv.gz",
+        "data/nport_holdings.parquet"
+      ]
+    },
+    {
+      "name": "entities",
+      "rows": 62,
+      "columns": [
+        "entity_id",
+        "entity_type",
+        "legal_name",
+        "cik",
+        "source_url"
+      ],
+      "coverage": null,
+      "source_class": "P1 (SEC EDGAR filers)",
+      "licence": "Public domain (U.S. government records); entity_type is a TII label, CC BY 4.0",
+      "files": [
+        "data/entities.csv.gz",
+        "data/entities.parquet"
+      ]
+    }
+  ],
+  "documents": {
+    "METHODOLOGY.md": {
+      "source_class": "P2 (TII method)",
+      "licence": "CC BY 4.0"
+    }
+  },
+  "files": [
+    {
+      "path": "DATA_DICTIONARY.md",
+      "bytes": 21562,
+      "sha256": "86ea308e3978ca66530e64439f5a46749740e603db17aec6dd3b26c35b58c2b3"
+    },
+    {
+      "path": "METHODOLOGY.md",
+      "bytes": 3997,
+      "sha256": "06d75f024746e5548ad564bf523e87c310aef3deb0537a99bbcda938cbdeecd9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4330,
+      "sha256": "725fe51f030c4a24b5059f662fff8131d286f9fef5cedfab044b9cf47d326fae"
+    },
+    {
+      "path": "data/13f_filings.csv.gz",
+      "bytes": 6164,
+      "sha256": "f05b2c475512c31af0cc6c8222a55794839a13d6173b4ad8852e077b072811e6"
+    },
+    {
+      "path": "data/13f_filings.parquet",
+      "bytes": 7892,
+      "sha256": "4160d94be6376aef9b6f56d65e0cbf6d95c093619b7f9ebf2913688d67ce1140"
+    },
+    {
+      "path": "data/13f_holdings.csv.gz",
+      "bytes": 10859860,
+      "sha256": "181a3e711364098b76edf888f392582698f3f853793ee53f3806d0b75b0de39b"
+    },
+    {
+      "path": "data/13f_holdings.parquet",
+      "bytes": 7319827,
+      "sha256": "e2e4373fa1306de82171aaccd402e89e2e610b3c6a14b1e45a4b4915721a574f"
+    },
+    {
+      "path": "data/congress_member_aliases.csv.gz",
+      "bytes": 30178,
+      "sha256": "a9cf99ee28250033f9a7722d3eab0d04afc2d5d8d8a676da331481a93b0fe4a6"
+    },
+    {
+      "path": "data/congress_member_aliases.parquet",
+      "bytes": 27866,
+      "sha256": "c521d225200d8479309a6487b968a92d4fd107e0a3f0cd7cd137f01d458141a3"
+    },
+    {
+      "path": "data/congress_members.csv.gz",
+      "bytes": 25590,
+      "sha256": "0d38e56645872273de0281fc5de99de80fdaa5b3c2b9e3c5c1de6f0adeca4c2e"
+    },
+    {
+      "path": "data/congress_members.parquet",
+      "bytes": 25854,
+      "sha256": "bc18454e21dcaada3198933dc31926f24fad0078eee331399127706f7e18be1e"
+    },
+    {
+      "path": "data/congress_trades.csv.gz",
+      "bytes": 35692,
+      "sha256": "588cd8195b4bc25e99c9de910f0244046aaf881f3886028c698ab3ecc8835da0"
+    },
+    {
+      "path": "data/congress_trades.parquet",
+      "bytes": 34271,
+      "sha256": "cd92625be1f033267b1c1cf92b0702ca7e832e7109ffdef1c337000a5c45281c"
+    },
+    {
+      "path": "data/entities.csv.gz",
+      "bytes": 2891,
+      "sha256": "dbeebdee77bd5c01a526eba7d6f1f2e2edef9c13000d5b307e4ddf246b543a3f"
+    },
+    {
+      "path": "data/entities.parquet",
+      "bytes": 3863,
+      "sha256": "41b8207ce8271ed98ed422ef03fa338da16f23b9a6c873f9083e9d30f1229dce"
+    },
+    {
+      "path": "data/nport_filings.csv.gz",
+      "bytes": 28599,
+      "sha256": "d2f1a6de64d97367edfe77cb87d2c896acb21fba918a2c2d6eb23eb72234f3e9"
+    },
+    {
+      "path": "data/nport_filings.parquet",
+      "bytes": 26194,
+      "sha256": "195ef1528acaf1a6faef24347441a50c1402d9208699af71f4112583f142a06d"
+    },
+    {
+      "path": "data/nport_holdings.csv.gz",
+      "bytes": 5663233,
+      "sha256": "07b60ea071fe21bfa27f4c2e2c57c75931146ab483d24a935dba94042f3392d5"
+    },
+    {
+      "path": "data/nport_holdings.parquet",
+      "bytes": 3893554,
+      "sha256": "2b0f4536a6eece924f9d6365fd0b2761f35008f95a42b3ea2eb3b7671f6343df"
+    }
+  ]
+}
