@@ -39,7 +39,7 @@ Every filing we collected is listed, including filings with no rows in the holdi
 The filers of the published SEC filings: `entity_id`, `entity_type` (`hedge_fund` or `index_fund`, our label), `legal_name`, `cik`, `source_url` (where we recorded one: 17 of 62 entities).
 
 ## 13f_holdings
-One row per information-table entry we parsed: 324,205 rows from 108 filings, report periods 2016-12-31 to 2026-06-30. `position_source` says where each row's position in the filing comes from. 215,779 rows: stored when we parsed the filing (`filing`). For rows from filings we parsed before we stored positions, we read each filing again from EDGAR for this release and matched the row to its entry on issuer, class title, amount, put/call and investment discretion: 108,415 rows matched exactly one entry (`rebuilt`), 4 matched several entries that all carry the same security and were assigned one to one, a row whose value equals an entry's value taking that entry first (`rebuilt_tie`), and 7 could not be matched to one entry, so their `position_in_filing` is empty (`unmatched`). Of the 43 13F filings we read again, 5 have fewer rows here than entries in the filing: our parser did not store every entry of those filings.
+One row per information-table entry we parsed: 324,205 rows from 108 filings, report periods 2016-12-31 to 2026-06-30. `position_source` says where each row's position in the filing comes from. 215,779 rows: stored when we parsed the filing (`filing`). For rows from filings we parsed before we stored positions, we read each filing again from EDGAR for this release and matched the row to its entry on issuer, class title, amount, put/call and investment discretion: 108,415 rows matched exactly one entry (`rebuilt`), 4 matched several entries that all carry the same security and were assigned one to one, a row whose value equals an entry's value taking that entry first (`rebuilt_tie`), and 7 could not be matched to one entry, so their `position_in_filing` is empty (`unmatched`). We read every one of the 108 filings again from EDGAR: 5 are incomplete, because our parser stored fewer rows than the filing lists (55,354 entries in all are not here). Every row with a position has `value_as_filed` byte-for-byte equal to the filing's `value`.
 
 | Column | Meaning |
 |---|---|
@@ -55,6 +55,7 @@ One row per information-table entry we parsed: 324,205 rows from 108 filings, re
 | investment_discretion | `investmentDiscretion` as filed |
 | voting_auth_sole, voting_auth_shared, voting_auth_none | `votingAuthority` as filed, where we recorded it. In practice almost always empty: `sole` has values on 5,040 rows, and `shared` and `none` on none |
 | value_as_filed | The entry's `value` exactly as filed. Read "Value units" below |
+| value_unit | Our reading of the filing's unit for `value_as_filed`: `USD` (whole US dollars) or `USD_thousands` (thousands of US dollars). Same on every row of a filing. Read "Value units" below |
 | source_url | The information table on EDGAR |
 
 ### Value units (measured per filing, not assumed)
@@ -64,7 +65,7 @@ The SEC's instructions call for whole US dollars in filings made since January 2
 - 6 filings (0001086364-17-000003 and 0000950123-17-007477 and 0001172661-20-000286 and 0001536411-25-000017 and 0001536411-26-000004 and 0001536411-26-000006, CIK 0001086364, 0001536411, 0001541996, 0001569391): median about 0.09, consistent with **thousands of US dollars**.
 - 5 filings: no non-option entries with a quantity, so their units can't be measured this way.
 
-The values are published exactly as filed and never converted. Check the filing before comparing values across filings.
+The values are published exactly as filed and never converted. `value_unit` gives our reading per filing: `USD_thousands` for the 7 filings whose median is below 1, or that can't be measured and were filed before 3 January 2023 (when the SEC switched to whole dollars); `USD` for the other 101. We checked every filing read as thousands, and the one in between, against the filing itself. One filer (CIK 0001536411) still reports thousands in filings made after 2023. Multiply `value_as_filed` by 1,000 where `value_unit` is `USD_thousands` before adding values across filings.
 
 | report_period | accession_number | cik | entries measured | median value ÷ shares | reading |
 |---|---|---|---:|---:|---|
@@ -178,7 +179,7 @@ The values are published exactly as filed and never converted. Check the filing 
 | 2026-06-30 | 0001798849-26-000010 | 0001798849 | 36 | 89.04 | consistent with whole US dollars |
 
 ## nport_holdings
-One row per investment (`<invstOrSec>`) we parsed from N-PORT-P filings: 104,641 rows from 156 filings, report periods 2025-06-30 to 2026-07-31. `position_source` works as in `13f_holdings` (matched on issuer, title and balance): 98,083 `filing`, 6,291 `rebuilt`, 28 `rebuilt_tie`, 239 `unmatched`. Of the 16 N-PORT filings we read again, 11 have fewer rows here than investments in the filing. 693 of the 849 filings in `nport_filings` have no rows here: 692 are index records whose holdings we never parsed, and 1 is a filing we parsed without storing any holdings.
+One row per investment (`<invstOrSec>`) we parsed from N-PORT-P filings: 104,641 rows from 156 filings, report periods 2025-06-30 to 2026-07-31. `position_source` works as in `13f_holdings` (matched on issuer, title and balance): 98,083 `filing`, 6,291 `rebuilt`, 28 `rebuilt_tie`, 239 `unmatched`. We read every one of the 156 filings again from EDGAR: 71 are incomplete, because our parser stored fewer rows than the filing lists (15,275 investments in all are not here, most of them equities). 693 of the 849 filings in `nport_filings` have no rows here: 692 are index records whose holdings we never parsed, and 1 is a filing we parsed without storing any holdings.
 
 | Column | Meaning |
 |---|---|
@@ -191,7 +192,7 @@ One row per investment (`<invstOrSec>`) we parsed from N-PORT-P filings: 104,641
 | units_as_filed | `units` as filed, where we recorded it: `NS` number of shares, `PA` principal amount, `NC` number of contracts, `OU` other units. Empty on 81,308 rows. Our parser wrote `NS` if a filing gave no units; the form requires units, so this should not happen, but we cannot rule it out |
 | lei | The issuer's Legal Entity Identifier as filed |
 | asset_type, country, maturity_date | Asset category, country and maturity date as filed, where recorded |
-| val_usd_as_filed | `valUSD` exactly as filed: the investment's value in **US dollars** (the field's unit under the N-PORT form). Empty on 6,558 rows from filings parsed before we kept the filed value: read it from the filing at the row's position |
+| val_usd_as_filed | `valUSD` as filed: the investment's value in **US dollars** (the field's unit under the N-PORT form), so it needs no unit column. Numerically equal to the filing on every row we compared, without trailing zeros (`19019327.60000000` is stored as `19019327.6`), except one filing (0001193125-26-182055) where the filer wrote binary noise past the cent (`1185881904.900000095367`), which we stored rounded (`1185881904.9`); the difference is under one cent. Empty on 6,558 rows from filings parsed before we kept the filed value: read it from the filing at the row's position. Never stored in thousands |
 | source_url | The filing on EDGAR |
 
 The N-PORT `isin` field is not included, because a U.S. ISIN contains the security's CUSIP. You can read it from the filing at the same position.
@@ -283,6 +284,7 @@ For every column: its type, its source class (P1 = taken from the official filin
 | voting_auth_shared | BIGINT | P1 | `0` |
 | voting_auth_none | BIGINT | P1 | `56644` |
 | value_as_filed | VARCHAR | P1 | `199` |
+| value_unit | VARCHAR | P2 | `USD_thousands` |
 | source_url | VARCHAR | P1 | `https://www.sec.gov/Archives/edgar/data/1086364/000108636…` |
 
 ### nport_filings
