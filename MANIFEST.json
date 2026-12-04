@@ -1,6 +1,6 @@
 {
   "archive": "The Insider Index archive",
-  "manifest_version": "1.0.1",
+  "manifest_version": "1.0.2",
   "datasets": [
     {
       "name": "congress_trades",
@@ -134,6 +134,7 @@
         "voting_auth_shared",
         "voting_auth_none",
         "value_as_filed",
+        "value_unit",
         "source_url"
       ],
       "coverage": {
@@ -239,8 +240,8 @@
   "files": [
     {
       "path": "DATA_DICTIONARY.md",
-      "bytes": 27606,
-      "sha256": "38c42dc597167a1d2db91b3a81fdae7d99c7163011e70fffe3d258047da107b6"
+      "bytes": 28904,
+      "sha256": "9d4dcc82c961e8f2a9a5a98a8e6885bb2ee5f3ebd7bd448dd4a7fb72d2319364"
     },
     {
       "path": "METHODOLOGY.md",
@@ -249,8 +250,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5135,
-      "sha256": "1d9cb6c34297be7a3d4d149a8a2cfe4137827b11b47981ec1a981732b5faf6cf"
+      "bytes": 5697,
+      "sha256": "833b1878a86dcff7732a54d5a955882d02fa1d16613a82148b2f9865aaa27fb4"
     },
     {
       "path": "data/13f_filings.csv.gz",
@@ -264,13 +265,13 @@
     },
     {
       "path": "data/13f_holdings.csv.gz",
-      "bytes": 16470443,
-      "sha256": "26fabbce88a81bd13a99490fec2a48f617886207c1ec95420ed815c8d5fe2340"
+      "bytes": 16475724,
+      "sha256": "d8543bd9e6905ad6cc2d6fb437de7a678430cf34d633d9ee4202831890d89ab5"
     },
     {
       "path": "data/13f_holdings.parquet",
-      "bytes": 11110095,
-      "sha256": "bfc5ad99567ac8e9a6b2c331767fc8f088fd808d601f1c3cdc5fee520a4c2dbc"
+      "bytes": 11110839,
+      "sha256": "087911ec44ae8016753d2071b37f408b20572f21d2d6b2326b63b48fb574e47d"
     },
     {
       "path": "data/congress_member_aliases.csv.gz",
